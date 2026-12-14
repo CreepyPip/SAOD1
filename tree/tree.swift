@@ -99,7 +99,7 @@ class TreeBiS<T:Comparable> {
 		var queue: [Node<T>] = [root]
 		
 		// Пока очередь не будет пуста
-		while !queue.isEmpty {
+		while !queue.isEmpty {	
 			// Добавляем элемент в конечный ответ, убирая из очереди
 			let current = queue.removeFirst()
 			result.append(current.data)
@@ -123,7 +123,9 @@ class TreeBiS<T:Comparable> {
 			let current = queue.removeLast()
 			result.append(current.data)
 			
+			if let right = current.right   { queue.append(right) } 
 			if let left = current.left   { queue.append(left) } 
+			
 		}
 		return result
 	}
@@ -135,30 +137,90 @@ class TreeBiS<T:Comparable> {
 		var result: [T] = []
 		var queue: [Node<T>] = [root]
 		
-		while !queue.isEmpty { // Тут пока всё также, как в bfs
-			// Добавляем последний, удаляя из очереди
+		while !queue.isEmpty {
 			let current = queue.removeLast()
 			result.append(current.data)
 			
+			if let left = current.left   { queue.append(left) }
 			if let right = current.right   { queue.append(right) } 
 		}
 		return result
 	}
 	
+	// Обратный обход в глубину по левой части
+	func dfsReversLeft() -> [T] {
+		guard let root = Root else { return [] }
+		
+		var result: [T] = []
+		var queue: [Node<T>] = [root]
+		
+		while !queue.isEmpty {
+			let current = queue.removeFirst()
+			result.append(current.data)
+			
+			if let right = current.right { queue.insert(right, at: 0) }
+			if let left = current.left { queue.insert(left, at: 0) }
+		}
+		return result
+	}
+	
+	// Обратный обход в глубину по правой части
+	func dfsReversRight() -> [T] {
+		guard let root = Root else { return [] }
+		
+		var result: [T] = []
+		var queue: [Node<T>] = [root]
+		
+		while !queue.isEmpty {
+			let current = queue.removeFirst()
+			result.append(current.data)
+			
+			if let left = current.left { queue.insert(left, at: 0) }
+			if let right = current.right { queue.insert(right, at: 0) }
+		}
+		return result
+	}
+	
+	// Симметричный обход
+	func dfsSymmetric() -> [T] {
+		guard let root = Root else { return [] }
+		
+		var result: [T] = []
+		var queue: [Node<T>] = []
+		var current: Node<T>? = root
+		
+		while current != nil || !queue.isEmpty {
+			while let node = current {
+				queue.append(node)
+				current = node.left
+			}
+			
+			let node = queue.removeLast()
+			result.append(node.data)
+			
+			current = node.right
+		}
+		
+		return result
+	}
+	
 	// Удаление элемента
 	func pop(_ element: T) {
+		// Перезапись дерева
 		Root = remove(element, Root)
 	}
 	
 	private func remove(_ element: T, _ current: Node<T>?) -> Node<T>? {
-		guard var cur = current else { return nil }
+		guard let cur = current else { return nil } // Если корень пустой
 		
+		// Нахождение элемента
 		if element < cur.data {
 			cur.left = remove(element, cur.left)
 		} else if element > cur.data {
 			cur.right = remove(element, cur.right)
 		} else {
 			
+			// Если один ребёнок
 			if cur.left == nil {
 				return cur.right
 			}
@@ -166,8 +228,9 @@ class TreeBiS<T:Comparable> {
 				return cur.left
 			}
 			
+			// Если есть оба ребёнка, проходится по правой ветке и находит минимальное
 			if let minRight = min(cur.right) {
-				cur.data = minRight.data
+				cur.data = minRight.data // Ставит заместо удаляемого
 				cur.right = remove(minRight.data, cur.right)
 			}
 		}
@@ -175,6 +238,7 @@ class TreeBiS<T:Comparable> {
 		return cur
 	}
 	
+	// Ищет минимальное
 	private func min(_ current: Node<T>?) -> Node<T>? {
 		var cur = current
 		while cur?.left != nil {

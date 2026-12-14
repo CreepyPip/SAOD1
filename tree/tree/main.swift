@@ -48,13 +48,7 @@ if tree.search(Int(searching)!) {
 	print("Не найдено")
 }
 
-print("Обход в ширину")
-print(tree.bfs())
-
-print("Обход в глубину")
-print(tree.dfsLeft())
-
-/*print("Введите число, которое хотите удалить")
+print("Введите число, которое хотите удалить")
 
 var delete = readLine()!
 
@@ -78,4 +72,22 @@ if tree.search(Int(searching)!) {
 } else {
 	print("Не найдено")
 }
-*/
+
+
+print("Обход в ширину")
+print(tree.bfs())
+
+print("Обход в глубину левый")
+print(tree.dfsLeft())
+
+print("Обход в глубину правый")
+print(tree.dfsRight())
+
+print("Обход обратный в глубину левый")
+print(tree.dfsReversLeft())
+
+print("Обход обратный в глубину правый")
+print(tree.dfsReversRight())
+
+print("Обход симметричный")
+print(tree.dfsSymmetric())
